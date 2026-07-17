@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model Escalation Pairs — Cloud Ops: Basic Training</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="page-head cover" style="--tile-accent:#a9805a;">
+    <span class="stamp">Ord-05</span>
+    <div class="eyebrow">Drill · Earth</div>
+    <h1><span class="badge-dot"></span>Model Escalation Pairs</h1>
+    <p class="brief">Click the models in order, from least control/burden to most. Two rounds: service models, then deployment models.</p>
+  </div>
+
+  <div class="panel">
+    <div class="model-row" id="round-toggle">
+      <button class="chip" data-round="service" aria-pressed="true">Round 1 · Service Models</button>
+      <button class="chip" data-round="deployment" aria-pressed="false">Round 2 · Deployment Models</button>
+    </div>
+    <div class="model-row" id="esc-chips"></div>
+    <div class="escalation-track" id="esc-track"></div>
+    <div class="status-line" id="esc-status"></div>
+  </div>
+
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  CloudOpsHub.injectChrome();
+
+  var ROUNDS = {
+    service: window.CloudOps.ESCALATION_SERVICE,
+    deployment: window.CloudOps.ESCALATION_DEPLOYMENT
+  };
+  var completed = { service: false, deployment: false };
+  var currentRound = 'service';
+
+  var chipsEl = document.getElementById('esc-chips');
+  var trackEl = document.getElementById('esc-track');
+  var statusEl = document.getElementById('esc-status');
+  var toggleEl = document.getElementById('round-toggle');
+
+  toggleEl.querySelectorAll('.chip').forEach(function (b) {
+    b.addEventListener('click', function () {
+      currentRound = b.dataset.round;
+      toggleEl.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
+      setupRound();
+    });
+  });
+
+  function setupRound() {
+    var order = ROUNDS[currentRound];
+    chipsEl.innerHTML = '';
+    trackEl.innerHTML = '';
+    statusEl.classList.remove('done');
+    var nextIndex = 0;
+
+    order.forEach(function (_, i) {
+      var slot = document.createElement('div');
+      slot.className = 'slot';
+      slot.textContent = (i + 1) + '. —';
+      trackEl.appendChild(slot);
+    });
+
+    statusEl.textContent = '0 of ' + order.length + ' placed';
+
+    CloudOpsHub.shuffle(order).forEach(function (model) {
+      var b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = model;
+      b.addEventListener('click', function () {
+        if (b.disabled) return;
+        if (model === order[nextIndex]) {
+          b.classList.add('correct');
+          b.disabled = true;
+          var slotEl = trackEl.children[nextIndex];
+          slotEl.textContent = (nextIndex + 1) + '. ' + model;
+          slotEl.classList.add('filled');
+          nextIndex++;
+          statusEl.textContent = nextIndex + ' of ' + order.length + ' placed';
+          if (nextIndex === order.length) {
+            statusEl.textContent = 'SEQUENCE CONFIRMED — ' + order.join(' → ');
+            statusEl.classList.add('done');
+            completed[currentRound] = true;
+            if (completed.service && completed.deployment) {
+              CloudOpsHub.markComplete('escalation-pairs');
+            }
+          }
+        } else {
+          b.classList.add('wrong');
+          setTimeout(function () { b.classList.remove('wrong'); }, 300);
+        }
+      });
+      chipsEl.appendChild(b);
+    });
+  }
+
+  setupRound();
+  CloudOpsHub.injectFooter();
+})();
+</script>
+</body>
+</html>

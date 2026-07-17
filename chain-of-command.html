@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chain of Command Assignment — Cloud Ops: Basic Training</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="page-head cover" style="--tile-accent:#c4b5fd;">
+    <span class="stamp">Ord-06</span>
+    <div class="eyebrow">Drill · Purple</div>
+    <h1><span class="badge-dot"></span>Chain of Command Assignment</h1>
+    <p class="brief">Pick a model, then assign every layer: tap a layer, then tap the correct command post.</p>
+  </div>
+
+  <div class="panel">
+    <div class="model-row" id="coc-models"></div>
+    <div class="pool" id="coc-pool"></div>
+    <div class="zones">
+      <div class="zone target" id="coc-you" tabindex="0" role="button"><h4>Your Command</h4><div class="pool" id="coc-you-list"></div></div>
+      <div class="zone target" id="coc-provider" tabindex="0" role="button"><h4>Provider HQ</h4><div class="pool" id="coc-provider-list"></div></div>
+    </div>
+    <div class="status-line" id="coc-status"></div>
+  </div>
+
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  CloudOpsHub.injectChrome();
+
+  var LAYERS = window.CloudOps.LAYERS;
+  var YOU_MANAGE = window.CloudOps.YOU_MANAGE;
+  var MODEL_ORDER = window.CloudOps.MODEL_ORDER;
+
+  var modelsEl = document.getElementById('coc-models');
+  var poolEl = document.getElementById('coc-pool');
+  var youZone = document.getElementById('coc-you');
+  var provZone = document.getElementById('coc-provider');
+  var youList = document.getElementById('coc-you-list');
+  var provList = document.getElementById('coc-provider-list');
+  var statusEl = document.getElementById('coc-status');
+  var selected = null;
+  var currentModel = 'IaaS';
+  var clearedModels = {};
+
+  MODEL_ORDER.forEach(function (m) {
+    var b = document.createElement('button');
+    b.className = 'chip';
+    b.textContent = m;
+    b.setAttribute('aria-pressed', m === currentModel ? 'true' : 'false');
+    b.addEventListener('click', function () {
+      currentModel = m;
+      modelsEl.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+      b.setAttribute('aria-pressed', 'true');
+      setupRound();
+    });
+    modelsEl.appendChild(b);
+  });
+
+  function setupRound() {
+    poolEl.innerHTML = '';
+    youList.innerHTML = '';
+    provList.innerHTML = '';
+    selected = null;
+    var correctCount = 0;
+    var total = LAYERS.length;
+    statusEl.textContent = correctCount + ' of ' + total + ' correctly assigned — model: ' + currentModel;
+    statusEl.classList.remove('done');
+
+    CloudOpsHub.shuffle(LAYERS).forEach(function (layer) {
+      var b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = layer;
+      b.addEventListener('click', function () {
+        poolEl.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true');
+        selected = { layer: layer, el: b };
+      });
+      poolEl.appendChild(b);
+    });
+
+    function assign(zoneIsYou) {
+      if (!selected) return;
+      var correctIsYou = YOU_MANAGE[currentModel].indexOf(selected.layer) !== -1;
+      if (correctIsYou === zoneIsYou) {
+        var chip = document.createElement('span');
+        chip.className = 'chip correct';
+        chip.style.cursor = 'default';
+        chip.textContent = selected.layer;
+        (zoneIsYou ? youList : provList).appendChild(chip);
+        selected.el.remove();
+        selected = null;
+        correctCount++;
+        statusEl.textContent = correctCount + ' of ' + total + ' correctly assigned — model: ' + currentModel;
+        if (correctCount === total) {
+          statusEl.textContent = 'SECTOR CLEARED — ' + currentModel + ' fully mapped';
+          statusEl.classList.add('done');
+          clearedModels[currentModel] = true;
+          if (MODEL_ORDER.every(function (m) { return clearedModels[m]; })) {
+            CloudOpsHub.markComplete('chain-of-command');
+          }
+        }
+      } else {
+        selected.el.classList.add('wrong');
+        setTimeout(function () { if (selected && selected.el) selected.el.classList.remove('wrong'); }, 300);
+      }
+    }
+
+    youZone.onclick = function () { assign(true); };
+    provZone.onclick = function () { assign(false); };
+    youZone.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); assign(true); } };
+    provZone.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); assign(false); } };
+  }
+
+  setupRound();
+  CloudOpsHub.injectFooter();
+})();
+</script>
+</body>
+</html>

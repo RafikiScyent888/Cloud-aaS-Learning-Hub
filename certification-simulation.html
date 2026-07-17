@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certification Simulation — Cloud Ops: Basic Training</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="page-head cover" style="--tile-accent:#4ade80;">
+    <span class="stamp">Ord-03</span>
+    <div class="eyebrow">Drill · Green</div>
+    <h1><span class="badge-dot"></span>Certification Simulation</h1>
+    <p class="brief">Untimed, 20-question multiple-choice exam simulation across the full cloud-ops question bank.</p>
+  </div>
+
+  <div class="panel q-card">
+    <div class="status-line" id="q-progress"></div>
+    <p id="q-text" style="margin:0.8rem 0; font-size:1.05rem;"></p>
+    <div id="q-options"></div>
+    <div class="explain" id="q-explain"></div>
+    <div style="margin-top:1rem; display:flex; gap:0.6rem; flex-wrap:wrap;">
+      <button class="btn" id="next-btn" disabled>Next Question →</button>
+      <button class="btn secondary" id="restart-btn" style="display:none;">Restart Simulation</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  CloudOpsHub.injectChrome();
+
+  var BANK = CloudOpsHub.shuffle(window.CloudOps.QUESTION_BANK);
+  var idx = 0;
+  var score = 0;
+  var answered = false;
+
+  var progressEl = document.getElementById('q-progress');
+  var textEl = document.getElementById('q-text');
+  var optsEl = document.getElementById('q-options');
+  var explainEl = document.getElementById('q-explain');
+  var nextBtn = document.getElementById('next-btn');
+  var restartBtn = document.getElementById('restart-btn');
+
+  function render() {
+    answered = false;
+    nextBtn.disabled = true;
+    explainEl.classList.remove('show');
+    var item = BANK[idx];
+    progressEl.textContent = 'Question ' + (idx + 1) + ' of ' + BANK.length + ' — Score: ' + score;
+    textEl.textContent = item.q;
+    optsEl.innerHTML = '';
+    item.options.forEach(function (opt, i) {
+      var div = document.createElement('div');
+      div.className = 'opt';
+      div.textContent = opt;
+      div.addEventListener('click', function () {
+        if (answered) return;
+        answered = true;
+        optsEl.querySelectorAll('.opt').forEach(function (o, oi) {
+          if (oi === item.correct) o.classList.add('correct');
+          o.classList.add('disabled');
+        });
+        if (i !== item.correct) div.classList.add('wrong');
+        else score++;
+        explainEl.textContent = item.explain;
+        explainEl.classList.add('show');
+        nextBtn.disabled = false;
+      });
+      optsEl.appendChild(div);
+    });
+  }
+
+  nextBtn.addEventListener('click', function () {
+    idx++;
+    if (idx >= BANK.length) {
+      progressEl.textContent = 'SIMULATION COMPLETE — Final Score: ' + score + ' / ' + BANK.length;
+      progressEl.classList.add('done');
+      textEl.textContent = '';
+      optsEl.innerHTML = '';
+      explainEl.classList.remove('show');
+      nextBtn.style.display = 'none';
+      restartBtn.style.display = 'inline-block';
+      CloudOpsHub.markComplete('certification-simulation');
+      return;
+    }
+    render();
+  });
+
+  restartBtn.addEventListener('click', function () {
+    BANK = CloudOpsHub.shuffle(window.CloudOps.QUESTION_BANK);
+    idx = 0;
+    score = 0;
+    nextBtn.style.display = 'inline-block';
+    restartBtn.style.display = 'none';
+    progressEl.classList.remove('done');
+    render();
+  });
+
+  render();
+  CloudOpsHub.injectFooter();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Field Memory Drill — Cloud Ops: Basic Training</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="page-head cover" style="--tile-accent:#3b82f6;">
+    <span class="stamp">Ord-02</span>
+    <div class="eyebrow">Drill · Blue</div>
+    <h1><span class="badge-dot"></span>Field Memory Drill</h1>
+    <p class="brief">Flip two cards per turn. Match each term to its definition card.</p>
+  </div>
+
+  <div class="panel">
+    <div class="mem-grid" id="mem-grid"></div>
+    <div class="status-line" id="mem-status"></div>
+    <div style="margin-top:1rem;"><button class="btn secondary" id="reset-btn">Reshuffle & Restart</button></div>
+  </div>
+
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  CloudOpsHub.injectChrome();
+
+  var TERMS = window.CloudOps.TERMS.filter(function (t) {
+    return window.CloudOps.MEMORY_TERMS.indexOf(t.term) !== -1;
+  });
+
+  var gridEl = document.getElementById('mem-grid');
+  var statusEl = document.getElementById('mem-status');
+  var flipped = [];
+  var matchedCount = 0;
+  var lock = false;
+
+  function build() {
+    gridEl.innerHTML = '';
+    flipped = [];
+    matchedCount = 0;
+    lock = false;
+    statusEl.textContent = '0 of ' + TERMS.length + ' pairs found';
+    statusEl.classList.remove('done');
+
+    var cards = [];
+    TERMS.forEach(function (t, i) {
+      cards.push({ pairId: i, label: t.term, kind: 'term' });
+      cards.push({ pairId: i, label: t.def, kind: 'def' });
+    });
+    cards = CloudOpsHub.shuffle(cards);
+
+    cards.forEach(function (c) {
+      var btn = document.createElement('button');
+      btn.className = 'mem-card';
+      btn.textContent = '?';
+      btn.dataset.pairId = c.pairId;
+      btn.addEventListener('click', function () {
+        if (lock || btn.disabled || flipped.indexOf(btn) !== -1) return;
+        reveal(btn, c);
+        flipped.push(btn);
+        if (flipped.length === 2) {
+          lock = true;
+          var a = flipped[0], b = flipped[1];
+          if (a.dataset.pairId === b.dataset.pairId) {
+            a.classList.add('matched');
+            b.classList.add('matched');
+            a.disabled = true;
+            b.disabled = true;
+            matchedCount++;
+            flipped = [];
+            lock = false;
+            statusEl.textContent = matchedCount + ' of ' + TERMS.length + ' pairs found';
+            if (matchedCount === TERMS.length) {
+              statusEl.textContent = 'DRILL COMPLETE — ' + TERMS.length + '/' + TERMS.length + ' pairs found';
+              statusEl.classList.add('done');
+              CloudOpsHub.markComplete('field-memory-drill');
+            }
+          } else {
+            setTimeout(function () {
+              hide(a); hide(b);
+              flipped = [];
+              lock = false;
+            }, 700);
+          }
+        }
+      });
+      gridEl.appendChild(btn);
+      btn._cardData = c;
+    });
+  }
+
+  function reveal(btn, c) {
+    btn.classList.add('face');
+    btn.textContent = c.label;
+  }
+
+  function hide(btn) {
+    btn.classList.remove('face');
+    btn.textContent = '?';
+  }
+
+  document.getElementById('reset-btn').addEventListener('click', build);
+  build();
+  CloudOpsHub.injectFooter();
+})();
+</script>
+</body>
+</html>

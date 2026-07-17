@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recon Match — Cloud Ops: Basic Training</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="page-head cover" style="--tile-accent:#fbbf24;">
+    <span class="stamp">Ord-01</span>
+    <div class="eyebrow">Drill · Sun</div>
+    <h1><span class="badge-dot"></span>Recon Match</h1>
+    <p class="brief">Select a term, then its matching definition. Cover the full glossary — service models, deployment models, and cloud-security terms.</p>
+  </div>
+
+  <div class="panel">
+    <div class="match-grid">
+      <div><div class="col-label">Terms</div><div class="chip-stack" id="match-terms"></div></div>
+      <div><div class="col-label">Definitions</div><div class="chip-stack" id="match-defs"></div></div>
+    </div>
+    <div class="status-line" id="match-status"></div>
+    <div style="margin-top:1rem;"><button class="btn secondary" id="reset-btn">Reshuffle & Restart</button></div>
+  </div>
+
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  CloudOpsHub.injectChrome();
+
+  var PAIRS = window.CloudOps.TERMS;
+  var termsEl = document.getElementById('match-terms');
+  var defsEl = document.getElementById('match-defs');
+  var statusEl = document.getElementById('match-status');
+  var selectedTerm = null;
+  var matched = 0;
+
+  function build() {
+    termsEl.innerHTML = '';
+    defsEl.innerHTML = '';
+    selectedTerm = null;
+    matched = 0;
+    statusEl.textContent = '0 of ' + PAIRS.length + ' matched';
+    statusEl.classList.remove('done');
+
+    CloudOpsHub.shuffle(PAIRS).forEach(function (p) {
+      var b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = p.term;
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () {
+        if (b.disabled) return;
+        termsEl.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true');
+        selectedTerm = p.term;
+      });
+      termsEl.appendChild(b);
+    });
+
+    CloudOpsHub.shuffle(PAIRS).forEach(function (p) {
+      var b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = p.def;
+      b.addEventListener('click', function () {
+        if (!selectedTerm || b.disabled) return;
+        if (selectedTerm === p.term) {
+          b.classList.add('correct');
+          b.disabled = true;
+          termsEl.querySelectorAll('.chip').forEach(function (c) {
+            if (c.textContent === selectedTerm) { c.classList.add('correct'); c.disabled = true; }
+          });
+          matched++;
+          statusEl.textContent = matched + ' of ' + PAIRS.length + ' matched';
+          if (matched === PAIRS.length) {
+            statusEl.textContent = 'DRILL COMPLETE — ' + PAIRS.length + '/' + PAIRS.length + ' matched';
+            statusEl.classList.add('done');
+            CloudOpsHub.markComplete('recon-match');
+          }
+        } else {
+          b.classList.add('wrong');
+          setTimeout(function () { b.classList.remove('wrong'); }, 300);
+        }
+        selectedTerm = null;
+        termsEl.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+      });
+      defsEl.appendChild(b);
+    });
+  }
+
+  document.getElementById('reset-btn').addEventListener('click', build);
+  build();
+  CloudOpsHub.injectFooter();
+})();
+</script>
+</body>
+</html>

@@ -21,22 +21,23 @@
 }
 
 :root {
-  --royal-blue-deep: #0f1f4d;
-  --royal-blue: #1e3a8a;
-  --royal-blue-light: #2f4fb0;
-  --paper-raised: rgba(255,255,255,0.08);
-  --paper-sunken: rgba(255,255,255,0.12);
+  --royal-blue-deep: #0b1a40;
+  --royal-blue: #18317a;
+  --royal-blue-light: #1d3a88;
+  /* cards, chips and panels sit a shade darker than the page, not lighter (lighter, the white lettering on them fell to 4.9-6.6:1) */
+  --paper-raised: rgba(0,0,0,0.14);
+  --paper-sunken: rgba(0,0,0,0.2);
   --ink: #f5f7ff;
-  --ink-soft: rgba(245,247,255,0.72);
-  --olive: #6d28d9;
-  --brass: #a78bfa;
-  --signal: #f87171;
+  --ink-soft: #dfe5f5;
+  --olive: #5b21b6;
+  --brass: #c4b5fd;
+  --signal: #fca5a5;
   --signal-ink: #3f0f0f;
   --good: #4ade80;
   --good-ink: #0f3d20;
   --line: rgba(255,255,255,0.2);
   --shadow: rgba(0,0,0,0.35);
-  --stamp: #f87171;
+  --stamp: #fca5a5;
 }
 
 * { box-sizing: border-box; }
@@ -415,7 +416,7 @@ h2.section-title {
   margin-top: 1rem;
 }
 
-footer {
+.site-notes {
   margin-top: 3rem;
   padding-top: 1.5rem;
   border-top: 1px solid var(--line);
@@ -423,7 +424,34 @@ footer {
   color: var(--ink-soft);
 }
 
-footer .disclaimer { margin-top: 0.6rem; }
+.site-notes .disclaimer { margin-top: 0.6rem; }
+
+/* the Cyber Warrior Program footer: its own navy band (white lettering 15:1) after the page's own notes, full width */
+#cwp-footer{box-sizing:border-box;display:block;width:100%;margin:24px 0 0;padding:14px 16px;background:#0b1f3a;border-top:3px solid #5b4bb7;color:#f1f5f9;font:14px/1.55 Arial,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;word-spacing:normal;text-transform:none}
+#cwp-footer p{margin:0 auto;max-width:760px;padding:0;color:#f1f5f9;font:inherit;text-align:center}
+
+/* AAA (14 December 2026): nothing faded. The stamp, matched cards and pressed chips at full strength; a button that can't be pressed
+   yet is solid silver with a dashed edge */
+.stamp { opacity: 1; }
+.mem-card.matched { opacity: 1; }
+.chip:disabled { opacity: 1; }
+/* the exam's answers are buttons, laid out as before */
+.q-card .opt { width: 100%; font: inherit; color: inherit; text-align: left; align-items: baseline; }
+.q-card .opt:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+/* right and wrong told in marks and words as well as colour */
+.chip.correct::before, .q-card .opt.correct::before { content: "\2713"; font-weight: 800; margin-right: 0.4em; }
+.chip.wrong::before, .q-card .opt.wrong::before { content: "\2717"; font-weight: 800; margin-right: 0.4em; }
+.q-card .opt.correct::after { content: "Correct answer"; margin-left: auto; font-size: 0.8em; white-space: nowrap; }
+.q-card .opt.wrong::after { content: "Your answer"; margin-left: auto; font-size: 0.8em; white-space: nowrap; }
+/* TRUE and FALSE before the round starts and after the clock runs out */
+.tf-row .chip:disabled { opacity:1;background:#cbd5e1;color:#0b1220;border:2px dashed #475569;cursor:not-allowed; }
+.btn:hover { opacity: 1; background: #4c1d95; border-color: #4c1d95; }
+.btn.secondary:hover { background: rgba(0,0,0,0.25); }
+.btn[disabled], .btn[disabled]:hover { opacity:1;background:#cbd5e1;color:#0b1220;border:2px dashed #475569;cursor:not-allowed; }
+/* the rotated stamp on its own dark backing, its double rule clear of the words (the rule ran through "Basic Training") */
+.stamp { background: #0b1a40; padding: 0.7rem 0.85rem; }
+@media (max-width: 560px) { .stamp { margin-bottom: 0.9rem; } }
+
 
 .sr-only {
   position: absolute;

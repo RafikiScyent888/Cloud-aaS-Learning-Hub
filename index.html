@@ -27,23 +27,24 @@
 
   <div class="orders" id="orders"></div>
 
-  <footer>
+  <aside class="site-notes">
     <div>Layer/model data adapted from the shared-responsibility reference charts used across the Cyber Warrior Program. Deployment-model definitions follow the standard NIST public/private/hybrid/community categories.</div>
     <div class="disclaimer">For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA®, NIST, or any cloud provider. All trademarks belong to their respective owners.</div>
-  </footer>
+  </aside>
 </div>
+<footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</p></footer>
 
 <script src="js/common.js"></script>
 <script>
 (function () {
   var ORDERS = [
     { id: "recon-match", code: "ORD-01", href: "recon-match.html", title: "Recon Match", desc: "Match each term to its command-post definition.", color: "#fbbf24", badge: "Sun" },
-    { id: "field-memory-drill", code: "ORD-02", href: "field-memory-drill.html", title: "Field Memory Drill", desc: "Flip-pair memory drill over the same term pool.", color: "#3b82f6", badge: "Blue" },
+    { id: "field-memory-drill", code: "ORD-02", href: "field-memory-drill.html", title: "Field Memory Drill", desc: "Flip-pair memory drill over the same term pool.", color: "#93c5fd", badge: "Blue" },
     { id: "certification-simulation", code: "ORD-03", href: "certification-simulation.html", title: "Certification Simulation", desc: "20-question multiple-choice exam simulation.", color: "#4ade80", badge: "Green" },
     { id: "deployment-blitz", code: "ORD-04", href: "deployment-blitz.html", title: "60-Second Deployment Blitz", desc: "Rapid-fire true/false against the clock.", color: "#67e8f9", badge: "Lightning" },
-    { id: "escalation-pairs", code: "ORD-05", href: "escalation-pairs.html", title: "Model Escalation Pairs", desc: "Order the models from least to most control.", color: "#a9805a", badge: "Earth" },
+    { id: "escalation-pairs", code: "ORD-05", href: "escalation-pairs.html", title: "Model Escalation Pairs", desc: "Order the models from least to most control.", color: "#e3c9a8", badge: "Earth" },
     { id: "chain-of-command", code: "ORD-06", href: "chain-of-command.html", title: "Chain of Command Assignment", desc: "Assign each layer to Your Command or Provider HQ.", color: "#c4b5fd", badge: "Purple" },
-    { id: "field-assessment", code: "ORD-07", href: "field-assessment.html", title: "Field Assessment", desc: "Read the scenario, call the correct model.", color: "#fb7444", badge: "Fire" }
+    { id: "field-assessment", code: "ORD-07", href: "field-assessment.html", title: "Field Assessment", desc: "Read the scenario, call the correct model.", color: "#feb594", badge: "Fire" }
   ];
 
   var ordersEl = document.getElementById('orders');

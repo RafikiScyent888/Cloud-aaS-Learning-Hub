@@ -57,7 +57,8 @@
     textEl.textContent = item.q;
     optsEl.innerHTML = '';
     item.options.forEach(function (opt, i) {
-      var div = document.createElement('div');
+      var div = document.createElement('button');
+      div.type = 'button';
       div.className = 'opt';
       div.textContent = opt;
       div.addEventListener('click', function () {

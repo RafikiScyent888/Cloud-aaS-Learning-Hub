@@ -31,11 +31,16 @@ window.CloudOpsHub = (function () {
   }
 
   function injectFooter() {
-    var footer = document.createElement('footer');
+    var footer = document.createElement('aside');
+    footer.className = 'site-notes';
     footer.innerHTML =
       '<div>Layer/model data adapted from the shared-responsibility reference charts used across the Cyber Warrior Program. Deployment-model definitions follow the standard NIST public/private/hybrid/community categories.</div>' +
       '<div class="disclaimer">For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA®, NIST, or any cloud provider. All trademarks belong to their respective owners.</div>';
     document.querySelector('.wrap').appendChild(footer);
+    // the program footer, full width after the page
+    var cwp = document.createElement('div');
+    cwp.innerHTML = '<footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</p></footer>';
+    document.body.insertBefore(cwp.firstChild, document.querySelector('.wrap').nextSibling);
   }
 
   function shuffle(arr) {

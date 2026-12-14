@@ -123,7 +123,13 @@
   falseBtn.addEventListener('click', function () { answer(false); });
   restartBtn.addEventListener('click', start);
 
-  start();
+  trueBtn.disabled = true;
+  falseBtn.disabled = true;
+  statementEl.textContent = 'Press Start when you are ready: the 60 seconds begin then.';
+  endEl.style.display = 'block';
+  finalEl.textContent = '';
+  restartBtn.textContent = 'Start';
+  restartBtn.addEventListener('click', function () { restartBtn.textContent = 'Run It Back'; }, { once: true });
   CloudOpsHub.injectFooter();
 })();
 </script>
